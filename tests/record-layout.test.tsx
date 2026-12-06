@@ -9,7 +9,19 @@ import { pageKey, recordTabFromPath, recordTabPath } from '../src/config/routes'
 import { BundledSource } from '../src/data/bundled';
 import { DataSourceError, type DataSource } from '../src/data/source';
 import { DATA_SOURCES } from '../src/data/sources';
+import { summarizeRecord } from '../src/domain/summary';
+import { buildTimeline } from '../src/domain/timeline';
 import type { PatientRecord } from '../src/domain/types';
+
+// Pass-through spy: real behaviour, but calls can be counted.
+vi.mock('../src/domain/summary', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/domain/summary')>();
+  return { ...actual, summarizeRecord: vi.fn(actual.summarizeRecord) };
+});
+vi.mock('../src/domain/timeline', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/domain/timeline')>();
+  return { ...actual, buildTimeline: vi.fn(actual.buildTimeline) };
+});
 
 const RECORD: PatientRecord = {
   patient: {
@@ -144,6 +156,20 @@ describe('PatientLayout', () => {
     await user.click(await screen.findByRole('link', { name: '← Back to patients' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Patients' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveFocus();
+  });
+
+  it('works out the summary and timeline once, shared by every section', async () => {
+    serveSource();
+    vi.mocked(summarizeRecord).mockClear();
+    vi.mocked(buildTimeline).mockClear();
+    const user = userEvent.setup();
+    renderApp('/patients/p1');
+    await screen.findByRole('region', { name: 'Needs attention' });
+    const sections = screen.getByRole('navigation', { name: 'Record sections' });
+    await user.click(within(sections).getByRole('link', { name: 'Timeline' }));
+    await screen.findByRole('heading', { name: 'Timeline' });
+    expect(summarizeRecord).toHaveBeenCalledTimes(1);
+    expect(buildTimeline).toHaveBeenCalledTimes(1);
   });
 
   it('links the out-of-range card to the Labs tab', async () => {

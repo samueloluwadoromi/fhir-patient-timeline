@@ -35,3 +35,6 @@ npm-debug.log*
 
 # Local agent workspace (plans progress)
 .superpowers/
+
+# Private notes and interview prep (never uploaded)
+private/

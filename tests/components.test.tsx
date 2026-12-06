@@ -11,6 +11,7 @@ import { PatientList } from '../src/components/PatientList';
 import { Timeline, TIMELINE_PAGE_SIZE } from '../src/components/Timeline';
 import { DataSourceProvider } from '../src/data/DataSourceProvider';
 import { DataSourceError, type DataSource } from '../src/data/source';
+import { buildTimeline } from '../src/domain/timeline';
 import type { LabResult, PatientRecord, PatientSummary } from '../src/domain/types';
 import { PatientLayout } from '../src/pages/PatientLayout';
 import { PatientListPage } from '../src/pages/PatientListPage';
@@ -387,7 +388,7 @@ describe('Timeline', () => {
 
   it('filters by type and announces the count', async () => {
     const user = userEvent.setup();
-    render(<Timeline record={RECORD} />);
+    render(<Timeline events={buildTimeline(RECORD)} />);
     expect(screen.getByRole('status')).toHaveTextContent('Showing 6 of 6 events, newest first');
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('1 Jun 2024');
 
@@ -404,7 +405,9 @@ describe('Timeline', () => {
   it('pages long records and moves focus to the first new event', async () => {
     const user = userEvent.setup();
     render(
-      <Timeline record={{ ...RECORD, conditions: manyConditions, medications: [], labs: [] }} />,
+      <Timeline
+        events={buildTimeline({ ...RECORD, conditions: manyConditions, medications: [], labs: [] })}
+      />,
     );
     const list = screen.getByRole('list');
     expect(within(list).getAllByRole('listitem')).toHaveLength(TIMELINE_PAGE_SIZE);
@@ -417,7 +420,9 @@ describe('Timeline', () => {
 
   it('returns to the first page when the type filter changes', async () => {
     const user = userEvent.setup();
-    render(<Timeline record={{ ...RECORD, conditions: manyConditions, labs: [] }} />);
+    render(
+      <Timeline events={buildTimeline({ ...RECORD, conditions: manyConditions, labs: [] })} />,
+    );
     await user.click(screen.getByRole('button', { name: /more events/ }));
     await user.click(screen.getByLabelText('Medications (1)'));
     expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(
@@ -426,7 +431,9 @@ describe('Timeline', () => {
   });
 
   it('has an empty state', () => {
-    render(<Timeline record={{ ...RECORD, conditions: [], medications: [], labs: [] }} />);
+    render(
+      <Timeline events={buildTimeline({ ...RECORD, conditions: [], medications: [], labs: [] })} />,
+    );
     expect(screen.getByText('No dated events recorded.')).toBeInTheDocument();
   });
 });

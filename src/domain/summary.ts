@@ -1,6 +1,6 @@
 import { evaluateLab, type LabFlag, type LabFlagResult } from '../clinical/flags';
 import { latestResultPerTest } from './labs';
-import { buildTimeline } from './timeline';
+import { buildTimeline, type TimelineEvent } from './timeline';
 import type { LabResult, PatientRecord } from './types';
 
 export interface FlaggedLab {
@@ -22,7 +22,11 @@ export interface RecordSummary {
 
 const OUT_OF_RANGE_ORDER: Partial<Record<LabFlag, number>> = { high: 0, low: 1 };
 
-export function summarizeRecord(record: PatientRecord): RecordSummary {
+/** `timeline` may be passed in when the caller already built it, so it is built only once. */
+export function summarizeRecord(
+  record: PatientRecord,
+  timeline: TimelineEvent[] = buildTimeline(record),
+): RecordSummary {
   const latest = latestResultPerTest(record.labs);
   const outOfRange = latest
     .map((lab) => ({ lab, evaluation: evaluateLab(lab, record.patient) }))
@@ -39,6 +43,6 @@ export function summarizeRecord(record: PatientRecord): RecordSummary {
       .length,
     latestLabCount: latest.length,
     outOfRange,
-    latestActivity: buildTimeline(record)[0]?.date ?? null,
+    latestActivity: timeline[0]?.date ?? null,
   };
 }

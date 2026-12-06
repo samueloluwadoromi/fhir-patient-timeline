@@ -1,6 +1,6 @@
 import { Timeline } from '../../components/Timeline';
-import { usePatientRecord } from '../../hooks/usePatientRecord';
+import { useRecordTimeline } from '../../hooks/usePatientRecord';
 
 export function TimelineTab() {
-  return <Timeline record={usePatientRecord()} />;
+  return <Timeline events={useRecordTimeline()} />;
 }

@@ -11,8 +11,10 @@ import { TruncationNotice } from '../components/TruncationNotice';
 import { patientListPath, recordTabFromPath, recordTabLabel } from '../config/routes';
 import { useDataSource } from '../data/DataSourceContext';
 import { summarizeRecord } from '../domain/summary';
+import { buildTimeline } from '../domain/timeline';
 import { useAsync } from '../hooks/useAsync';
 import { usePageTitle } from '../hooks/usePageTitle';
+import type { RecordContext } from '../hooks/usePatientRecord';
 
 /**
  * Loads a patient's record once and frames every section of it: header, summary cards
@@ -27,7 +29,11 @@ export function PatientLayout() {
     `${source.id}:${patientId}`,
   );
   const data = record.status === 'success' ? record.data : null;
-  const summary = useMemo(() => (data ? summarizeRecord(data) : null), [data]);
+  const derived = useMemo(() => {
+    if (!data) return null;
+    const timeline = buildTimeline(data);
+    return { timeline, summary: summarizeRecord(data, timeline) };
+  }, [data]);
   usePageTitle(data ? `${data.patient.name} · ${recordTabLabel(tab)}` : 'Patient record');
 
   return (
@@ -54,14 +60,18 @@ export function PatientLayout() {
             </ErrorState>
           </>
         )}
-        {data && summary && (
+        {data && derived && (
           <>
             <PatientHeader patient={data.patient} />
             <TruncationNotice sections={data.truncatedSections} />
-            <SummaryCards summary={summary} sourceId={source.id} patientId={data.patient.id} />
+            <SummaryCards
+              summary={derived.summary}
+              sourceId={source.id}
+              patientId={data.patient.id}
+            />
             <RecordTabs sourceId={source.id} patientId={data.patient.id} />
             <div className="record-section">
-              <Outlet context={data} />
+              <Outlet context={{ record: data, ...derived } satisfies RecordContext} />
             </div>
           </>
         )}

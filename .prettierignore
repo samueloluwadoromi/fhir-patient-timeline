@@ -5,3 +5,4 @@ test-results
 public/data
 package-lock.json
 .superpowers
+private

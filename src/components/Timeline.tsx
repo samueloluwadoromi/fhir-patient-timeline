@@ -1,14 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FLAG_LABELS } from '../clinical/flags';
 import { formatFhirDate } from '../domain/format';
 import {
-  buildTimeline,
   TIMELINE_KIND_LABELS,
   TIMELINE_KINDS,
   type TimelineEvent,
   type TimelineKind,
 } from '../domain/timeline';
-import type { PatientRecord } from '../domain/types';
 import { EmptyState } from './StatusMessages';
 
 /** Events rendered per page; long records (hundreds of events) grow on request. */
@@ -67,8 +65,8 @@ export function TimelineEventItem({
   );
 }
 
-export function Timeline({ record }: { record: PatientRecord }) {
-  const events = useMemo(() => buildTimeline(record), [record]);
+/** `events`: the record's events, newest first (see buildTimeline). */
+export function Timeline({ events }: { events: TimelineEvent[] }) {
   const [shownKinds, setShownKinds] = useState<ReadonlySet<TimelineKind>>(
     () => new Set(TIMELINE_KINDS),
   );

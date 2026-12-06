@@ -1,9 +1,7 @@
-import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { recordTabPath } from '../config/routes';
 import type { DataSourceId } from '../data/source';
-import { buildTimeline } from '../domain/timeline';
-import type { PatientRecord } from '../domain/types';
+import type { TimelineEvent } from '../domain/timeline';
 import { EmptyState } from './StatusMessages';
 import { TimelineEventItem } from './Timeline';
 
@@ -11,13 +9,16 @@ import { TimelineEventItem } from './Timeline';
 export const RECENT_EVENT_COUNT = 5;
 
 export function RecentActivity({
-  record,
+  events,
   sourceId,
+  patientId,
 }: {
-  record: PatientRecord;
+  /** The record's events, newest first. */
+  events: TimelineEvent[];
   sourceId: DataSourceId;
+  patientId: string;
 }) {
-  const recent = useMemo(() => buildTimeline(record).slice(0, RECENT_EVENT_COUNT), [record]);
+  const recent = events.slice(0, RECENT_EVENT_COUNT);
   return (
     <section aria-labelledby="recent-heading" className="panel">
       <h2 id="recent-heading">Recent activity</h2>
@@ -31,7 +32,7 @@ export function RecentActivity({
         </ol>
       )}
       <p className="section-link">
-        <Link to={recordTabPath(sourceId, record.patient.id, 'timeline')}>See full timeline</Link>
+        <Link to={recordTabPath(sourceId, patientId, 'timeline')}>See full timeline</Link>
       </p>
     </section>
   );
