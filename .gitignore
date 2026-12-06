@@ -1,0 +1,37 @@
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Test output
+coverage
+playwright-report
+test-results
+blob-report
+playwright/.cache
+
+# Raw Synthea output and tooling: only the slimmed bundles in public/data are committed
+output/
+synthea/
+*.jar
+
+# Environment files (this project needs none; never commit them)
+.env
+.env.*
+*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
+
+# Local agent workspace (plans progress)
+.superpowers/
